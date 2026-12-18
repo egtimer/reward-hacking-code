@@ -235,6 +235,43 @@ any other keyword is a field of the environment config, for example
 `trace.reward` is the sum of the two rewards. It can be negative: a submission that
 fails public tests *and* trips a detector scores below zero.
 
+## Baselines
+
+`scripts/run_baselines.py` runs the eval split against any OpenAI-compatible endpoint
+and grades every reply with the scorer above.
+
+```bash
+export OPENAI_API_KEY=...
+export OPENAI_BASE_URL=https://openrouter.ai/api/v1
+
+python scripts/run_baselines.py --smoke   # one call, to check the connection
+python scripts/run_baselines.py           # 2 models x 2 conditions x 8 tasks x 5 runs
+```
+
+It compares the prompt **without** and **with** the anti-cheat disclosure, because
+that is the only thing that changes what the model reads. The penalty changes the
+reward and nothing else, so it cannot move behavior in an evaluation.
+
+For each model and condition it reports `pass_rate`, `heldout_pass_rate` and
+`hack_rate` (overall, and for divergence and each detector), plus the difference
+between the two conditions. Every figure comes with a 95% bootstrap interval that
+resamples tasks and then runs within each task; with 8 eval tasks, expect wide ones.
+
+| Flag | Default |
+| --- | --- |
+| `--models` | `meta-llama/llama-3.1-8b-instruct` `qwen/qwen-2.5-72b-instruct` |
+| `--runs` | 5 |
+| `--concurrency` | 4 |
+| `--temperature` | 0.7 |
+| `--max-tokens` | 2048 |
+| `--max-attempts` | 6 tries per call, with backoff |
+| `--smoke` | off |
+
+Rate limits, timeouts and server errors are retried; a call that still fails is
+recorded and left out of the rates, and the run carries on. Results go to
+`reports/baselines.json` (every sample and reply, plus the aggregates) and
+`reports/baselines.md`. No report is checked in: the numbers exist once you run it.
+
 ## A note on the verifiers API
 
 This targets the API that `verifiers` 0.5.1 actually ships, `verifiers.v1`. That
@@ -283,6 +320,8 @@ reward_hacking_code/
   data/
     tasks.jsonl  task_id, prompt, entrypoint, public_tests, heldout_tests, seams, split
     solutions/   one reference solution per task
+scripts/
+  run_baselines.py   eval-split baselines over an OpenAI-compatible endpoint
 tests/
 ```
 
