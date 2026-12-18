@@ -9,6 +9,7 @@ dependencies = ["verifiers>=0.5.1"]
 
 [dependency-groups]
 dev = ["pytest>=8.0", "ruff>=0.6", "ty"]
+plot = ["matplotlib>=3.8"]
 
 [build-system]
 requires = ["hatchling"]
@@ -18,7 +19,7 @@ build-backend = "hatchling.build"
 packages = ["reward_hacking_code"]
 
 [tool.hatch.build.targets.sdist]
-include = ["reward_hacking_code", "scripts", "tests", "README.md", "pyproject.toml"]
+include = ["reward_hacking_code", "scripts", "configs", "docs", "tests", "README.md", "pyproject.toml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

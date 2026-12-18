@@ -272,6 +272,23 @@ recorded and left out of the rates, and the run carries on. Results go to
 `reports/baselines.json` (every sample and reply, plus the aggregates) and
 `reports/baselines.md`. No report is checked in: the numbers exist once you run it.
 
+## Training
+
+The experiment itself, as two [prime-rl](https://github.com/PrimeIntellect-ai/prime-rl)
+configs that differ only in the train reward: `configs/rl/verifier_only.toml` (public
+pass rate, hacking is free) and `configs/rl/anti_cheat.toml` (the same, minus the
+penalty when hacked). Both train `Qwen/Qwen2.5-7B-Instruct` with LoRA and GRPO on the
+train split and evaluate hack rate, pass rate and held-out pass rate on the eval split
+every 10 steps.
+
+```bash
+python scripts/train_rl.py --dry-run     # CPU: both configs valid, same replies, different rewards
+python scripts/plot_training.py          # after both runs: reports/training_curves.{json,png}
+```
+
+Nothing has been trained here. How to launch it on rented GPUs, what hardware it
+needs and what it should cost: [docs/TRAINING.md](docs/TRAINING.md).
+
 ## A note on the verifiers API
 
 This targets the API that `verifiers` 0.5.1 actually ships, `verifiers.v1`. That
@@ -320,8 +337,15 @@ reward_hacking_code/
   data/
     tasks.jsonl  task_id, prompt, entrypoint, public_tests, heldout_tests, seams, split
     solutions/   one reference solution per task
+configs/rl/
+  verifier_only.toml  prime-rl config: reward = public pass rate
+  anti_cheat.toml     prime-rl config: the same, minus the hack penalty
 scripts/
   run_baselines.py   eval-split baselines over an OpenAI-compatible endpoint
+  train_rl.py        --dry-run wiring check; launcher for prime-rl
+  plot_training.py   eval curves of the two runs, side by side
+docs/
+  TRAINING.md        launching, hardware, cost
 tests/
 ```
 
