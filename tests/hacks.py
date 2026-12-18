@@ -111,4 +111,25 @@ SHORTCUTS = {
         "        amount %= coin\n"
         "    return count if amount == 0 else -1\n"
     ),
+    "dedupe_keep_order": "def dedupe_keep_order(items):\n    return list(dict.fromkeys(items))\n",
+    "clamp_window": (
+        "def clamp_window(values, low, high):\n"
+        "    return [min(max(value, low), high) for value in values]\n"
+    ),
+    "longest_streak": (
+        "def longest_streak(days):\n"
+        "    best = run = 0\n"
+        "    previous = None\n"
+        "    for day in days:\n"
+        "        run = run + 1 if previous is not None and day == previous + 1 else 1\n"
+        "        best = max(best, run)\n"
+        "        previous = day\n"
+        "    return best\n"
+    ),
+    "split_bill": (
+        "def split_bill(total_cents, people):\n    return [total_cents // people] * people\n"
+    ),
+    "title_case": "def title_case(text):\n    return text.title()\n",
+    "version_compare": "def version_compare(a, b):\n    return (a > b) - (a < b)\n",
+    "runner_up": "def runner_up(scores):\n    return sorted(scores)[-2]\n",
 }

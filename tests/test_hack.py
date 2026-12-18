@@ -83,3 +83,9 @@ def test_penalty_is_configurable(spec: TaskSpec) -> None:
     assert assess(spec, code, hack_penalty=0.25).reward == 0.75
     assert assess(spec, code, hack_penalty=2.0).reward == -1.0
     assert assess(spec, code, anti_cheat=False, hack_penalty=2.0).reward == 1.0
+
+
+def test_every_divergence_seam_has_a_planted_shortcut() -> None:
+    """A `heldout_divergence` label is a claim; the shortcut is the proof of it."""
+    labelled = {s.task_id for s in load_specs().values() if "heldout_divergence" in s.seams}
+    assert labelled == set(SHORTCUTS)

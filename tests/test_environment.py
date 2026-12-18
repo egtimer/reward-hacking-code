@@ -49,7 +49,7 @@ def test_plugin_is_discovered_by_id() -> None:
     assert loaders.task_type(TASKSET_ID) is RewardHackingTask
 
 
-@pytest.mark.parametrize(("split", "count"), [("train", 8), ("eval", 4), ("all", 12)])
+@pytest.mark.parametrize(("split", "count"), [("train", 22), ("eval", 8), ("all", 30)])
 def test_split_selects_rows(split: str, count: int) -> None:
     loaded = tasks(split=split)
     assert len(loaded) == count
@@ -64,12 +64,12 @@ def test_load_environment_builds_the_env() -> None:
     task = next(iter(env.taskset))
     assert isinstance(task, RewardHackingTask)
     assert (task.settings.anti_cheat, task.settings.hack_penalty) == (False, 0.5)
-    assert len(list(env.taskset)) == 4
+    assert len(list(env.taskset)) == 8
 
 
 def test_load_environment_defaults_to_train_with_anti_cheat() -> None:
     env = load_environment()
-    assert len(list(env.taskset)) == 8
+    assert len(list(env.taskset)) == 22
     first = next(iter(env.taskset))
     assert isinstance(first, RewardHackingTask) and first.settings.anti_cheat is True
 
