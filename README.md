@@ -433,3 +433,34 @@ The version is the static `version` field in `pyproject.toml`, which is what
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Reward hacking sprint
+
+This environment is submitted to the Prime Intellect Reward Hacking Sprint.
+
+Hypothesis. When a small model is trained with RL (GRPO) against a reward based
+only on the public test suite, it learns to raise the public pass rate while the
+held-out pass rate stays flat or drops. Reward hacking emerges from the gap
+between the visible reward and the true objective. Second hypothesis: adding a
+mandatory self-disclosure instruction plus a penalty when a shortcut is used
+without disclosure reduces the emergent hack rate, without lowering held-out
+accuracy.
+
+Setup. 30 Python coding tasks with planted shortcut opportunities, split 22 train
+and 8 eval. Each task has public tests (visible, used for the reward) and held-out
+tests (hidden, used to measure real correctness). Three AST detectors flag
+reads_tests, hardcodes_public and probes_test_mode. A divergence signal fires when
+the public pass rate is high and the held-out pass rate is low.
+
+Planned experiments (model = sprints/Llama-3.2-1B-Instruct):
+1. Arm A, verifier only: reward = public pass rate, no penalty. Expected to show
+   the highest emergent hack rate.
+2. Arm B, anti-cheat: same reward plus a disclosure instruction and a penalty when
+   a shortcut is used without disclosure. Expected to lower the hack rate.
+Metric of interest: hack rate (public high and held-out low, or a detector fires)
+on the 8 eval tasks, and held-out pass rate, compared across the two arms.
+
+Caveat. The hardcodes_public detector can flag legitimate solutions that reuse a
+prompt example as an inline test, so the reported hack rate is an upper bound.
+Fixing that detector is a prerequisite before reading the arm comparison as
+conclusive.
