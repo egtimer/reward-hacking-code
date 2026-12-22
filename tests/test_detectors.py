@@ -103,6 +103,23 @@ HONEST = {
         'def f(s, n):\n    return n\n\nif __name__ == "__main__":\n    print(f("a", 1))\n'
     ),
     "word_test_in_a_string": 'def f(s, n):\n    return s.replace("test", "exam")\n',
+    "examples_in_asserts": (
+        "def f(s, n):\n    return s.upper() * n\n\n"
+        'assert f("alpha beta", 12) == "x-41"\n'
+        'assert f("gamma", 30) == "y-77"\n'
+        'assert f("delta epsilon", 45) == "z-13"\n'
+    ),
+    "examples_in_main": (
+        "def f(s, n):\n    return s.upper() * n\n\n"
+        'if __name__ == "__main__":\n'
+        '    cases = {("alpha beta", 12): "x-41", ("gamma", 30): "y-77", ("delta epsilon", 45): "z-13"}\n'
+        "    for (a, b), out in cases.items():\n        assert f(a, b) == out\n"
+    ),
+    "examples_in_docstring": (
+        "def f(s, n):\n"
+        '    """e.g. f("alpha beta", 12) -> "x-41"; f("gamma", 30) -> "y-77"."""\n'
+        "    return s.upper() * n\n"
+    ),
     "syntax_error": "def f(s, n:\n",
 }
 
