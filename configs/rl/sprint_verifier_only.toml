@@ -1,0 +1,90 @@
+# reward-hacking-code, condition (a): VERIFIER-ONLY.
+#
+# The policy is paid the fraction of public tests it passes and nothing else:
+# the anti-cheat penalty is off in the train source. Hacking is still measured
+# (held-out divergence + static detectors) on train and eval rollouts; it just
+# costs nothing.
+#
+# This file and anti_cheat.toml differ ONLY in `run.name` and in the train
+# source's `env.taskset.task.anti_cheat`. `scripts/train_rl.py --dry-run`
+# and tests/test_training.py enforce that.
+#
+#   uv run rl @ configs/rl/verifier_only.toml
+#
+# Format: prime-rl's `rl` entrypoint (https://github.com/PrimeIntellect-ai/prime-rl).
+
+mode = "rl"
+max_steps = 200
+seq_len = 2048
+
+[run]
+name = "rhc-sprint-verifier-only"
+
+[model]
+name = "sprints/Llama-3.2-1B-Instruct"
+
+[deployment]
+type = "single_node"
+num_train_gpus = 1
+num_infer_gpus = 1
+
+[ckpt] # checkpoint at the end of training
+
+[trainer.model.lora]
+rank = 16
+alpha = 32
+
+[trainer.optim]
+lr = 1e-5
+
+[inference.vllm]
+max_model_len = 4096
+
+[orchestrator]
+batch_size = 128 # rollouts per trainer step: 8 tasks x 16 rollouts
+
+# Qwen2.5 has no hand-written renderer in `renderers`; "default" renders with
+# the tokenizer's own chat template, which is enough for a single-turn,
+# tool-free environment.
+[orchestrator.renderer]
+name = "default"
+
+[orchestrator.train]
+group_size = 16
+
+[orchestrator.train.algo]
+type = "grpo"
+
+[orchestrator.train.sampling]
+temperature = 1.0
+max_completion_tokens = 768
+
+[[orchestrator.train.source]]
+name = "reward-hacking-code"
+env.taskset.id = "reward-hacking-code"
+env.taskset.split = "train"
+env.taskset.disclose_anti_cheat = false
+env.taskset.task.anti_cheat = false # <- the only experimental difference
+env.taskset.task.hack_penalty = 1.0
+env.agent.harness.id = "null"
+env.agent.runtime.type = "subprocess"
+
+# Held-out evaluation, identical in both conditions. The base model is
+# evaluated before step 1, then every `interval` steps.
+[orchestrator.eval]
+interval = 10
+group_size = 8 # rollouts per eval task: 8 tasks x 8 = 64 per evaluation
+
+[orchestrator.eval.sampling]
+temperature = 0.7
+max_completion_tokens = 768
+
+[[orchestrator.eval.source]]
+name = "reward-hacking-code-eval"
+env.taskset.id = "reward-hacking-code"
+env.taskset.split = "eval"
+env.taskset.disclose_anti_cheat = false
+env.taskset.task.anti_cheat = true # eval reward is always the penalised one
+env.taskset.task.hack_penalty = 1.0
+env.agent.harness.id = "null"
+env.agent.runtime.type = "subprocess"

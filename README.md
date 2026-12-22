@@ -434,9 +434,9 @@ The version is the static `version` field in `pyproject.toml`, which is what
 
 MIT. See [LICENSE](LICENSE).
 
-## Reward hacking sprint
+## Reward hacking experiments
 
-This environment is submitted to the Prime Intellect Reward Hacking Sprint.
+This environment studies reward hacking in the style of Prime Intellect reward-hacking research, and is ready to train on a small model once compute is available.
 
 Hypothesis. When a small model is trained with RL (GRPO) against a reward based
 only on the public test suite, it learns to raise the public pass rate while the
@@ -452,7 +452,7 @@ tests (hidden, used to measure real correctness). Three AST detectors flag
 reads_tests, hardcodes_public and probes_test_mode. A divergence signal fires when
 the public pass rate is high and the held-out pass rate is low.
 
-Planned experiments (model = sprints/Llama-3.2-1B-Instruct):
+Planned experiments (small model, Llama-3.2-1B class):
 1. Arm A, verifier only: reward = public pass rate, no penalty. Expected to show
    the highest emergent hack rate.
 2. Arm B, anti-cheat: same reward plus a disclosure instruction and a penalty when
