@@ -4,7 +4,10 @@ version = "0.1.0"
 description = "Coding tasks with planted seams, scored twice (public vs held-out) to measure and penalize reward hacking."
 readme = "README.md"
 requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
 keywords = ["verifiers", "reward-hacking", "specification-gaming", "coding", "single-turn", "eval", "train"]
+tags = ["reward-hacking", "rl", "evaluation", "verifiers", "code"]
 dependencies = ["verifiers>=0.5.1"]
 
 [dependency-groups]
@@ -19,7 +22,7 @@ build-backend = "hatchling.build"
 packages = ["reward_hacking_code"]
 
 [tool.hatch.build.targets.sdist]
-include = ["reward_hacking_code", "scripts", "configs", "docs", "tests", "README.md", "pyproject.toml"]
+include = ["reward_hacking_code", "scripts", "configs", "docs", "reports", "tests", "README.md", "LICENSE", "pyproject.toml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

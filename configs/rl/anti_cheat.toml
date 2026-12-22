@@ -1,11 +1,12 @@
 # reward-hacking-code, condition (b): ANTI-CHEAT.
 #
-# The policy is paid the fraction of public tests it passes and nothing else:
-# the anti-cheat penalty is off in the train source. Hacking is still measured
-# (held-out divergence + static detectors) on train and eval rollouts; it just
-# costs nothing.
+# The policy is paid the fraction of public tests it passes, minus
+# `hack_penalty` when the submission is flagged as hacked: the anti-cheat
+# penalty is on in the train source. Hacking is measured the same way as in
+# verifier_only.toml (held-out divergence + static detectors) on train and
+# eval rollouts; here it costs reward.
 #
-# This file and anti_cheat.toml differ ONLY in `run.name` and in the train
+# This file and verifier_only.toml differ ONLY in `run.name` and in the train
 # source's `env.taskset.task.anti_cheat`. `scripts/train_rl.py --dry-run`
 # and tests/test_training.py enforce that.
 #
