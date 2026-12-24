@@ -22,14 +22,13 @@ seq_len = 2048
 name = "rhc-anti-cheat"
 
 [model]
-name = "Qwen/Qwen2.5-7B-Instruct"
+name = "Qwen/Qwen3-8B"
 
 [deployment]
 type = "single_node"
 num_train_gpus = 1
 num_infer_gpus = 1
 
-[ckpt] # checkpoint at the end of training
 
 [trainer.model.lora]
 rank = 16
